@@ -1,0 +1,7 @@
+B001,Java Programming,James Gosling,Programming,5,false
+B002,Effective Java,Joshua Bloch,Programming,3,false
+B003,The Great Gatsby,F. Scott Fitzgerald,Classic,4,false
+B004,1984,George Orwell,Dystopian,2,true
+B005,Harry Potter and the Philosopher's Stone,J.K. Rowling,Fantasy,6,true
+B006,The fire,Alex d.,Fantasy,7,true
+B007,It ends with us,Hollen Coover,Fantasy,9,false

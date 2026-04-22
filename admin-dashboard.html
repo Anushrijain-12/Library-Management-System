@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+  
+    <header style="width:100%; background:#2d6cdf; color:#fff; padding:18px 0; margin-bottom:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+        <div style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; padding:0 24px;">
+            <h1 style="margin:0; font-size:2rem; letter-spacing:1px;">
+                <i class="fas fa-user-shield"></i> Admin Dashboard
+            </h1>
+            <button id="logoutBtn" class="btn btn-danger" style="background:#fff; color:#2d6cdf; border:none; font-weight:bold;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </header>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:24px 0;">
+        <h2>Library Overview</h2>
+    </div>
+
+    <div class="dashboard-cards" style="display: flex; gap: 24px; margin: 40px 0 32px 0;">
+        <div class="card" id="totalBooksCard" style="flex:1; cursor:pointer; text-align:center; padding:24px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+            <div class="card-value" id="totalBooksCount" style="font-size:2.5rem; color:#2d6cdf;">0</div>
+            <div class="card-label" style="font-size:1.1rem;">Total Books</div>
+        </div>
+        <div class="card" id="totalTransactionsCard" style="flex:1; cursor:pointer; text-align:center; padding:24px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+            <div class="card-value" id="totalTransactionsCount" style="font-size:2.5rem; color:#2dbd6c;">0</div>
+            <div class="card-label" style="font-size:1.1rem;">Total Transactions</div>
+        </div>
+        <div class="card" id="registeredUsersCard" style="flex:1; cursor:pointer; text-align:center; padding:24px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+            <div class="card-value" id="registeredUsersCount" style="font-size:2.5rem; color:#ff9800;">0</div>
+            <div class="card-label" style="font-size:1.1rem;">Registered Users</div>
+        </div>
+        <div class="card" id="finesCard" style="flex:1; cursor:pointer; text-align:center; padding:24px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+            <div class="card-value" id="totalFines" style="font-size:2.5rem; color:#d32f2f;">$0</div>
+            <div class="card-label" style="font-size:1.1rem;">Outstanding Fines</div>
+        </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+        <div>
+            <input type="text" id="searchBooks" placeholder="Search books..." style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+            <select id="filterBooks" style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+                <option value="">All Categories</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Non-fiction">Non-fiction</option>
+                <option value="Science">Science</option>
+                <option value="History">History</option>
+            </select>
+        </div>
+        <button id="addBookBtn" class="btn btn-success"><i class="fas fa-plus"></i> Add New Book</button>
+    </div>
+
+    <div style="margin-bottom:24px;">
+        <input type="text" id="searchTransactions" placeholder="Search transactions..." style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+        <select id="filterTransactions" style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+            <option value="">All Transactions</option>
+            <option value="Issued">Issued</option>
+            <option value="Returned">Returned</option>
+        </select>
+        <button id="transactionBtn" class="btn btn-primary"><i class="fas fa-exchange-alt"></i> Transactions</button>
+    </div>
+
+
+    <div id="addBookModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); z-index:9999; align-items:center; justify-content:center;">
+        <div style="background:#fff; padding:32px; border-radius:12px; min-width:320px; max-width:400px; margin:auto; box-shadow:0 2px 16px rgba(0,0,0,0.15); position:relative;">
+            <h3 style="margin-top:0;">Add New Book</h3>
+            <form id="addBookForm">
+                <div style="margin-bottom:12px;">
+                    <label>Book ID</label>
+                    <input type="text" id="bookId" required style="width:100%;padding:8px;">
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label>Book Name</label>
+                    <input type="text" id="bookName" required style="width:100%;padding:8px;">
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label>Author</label>
+                    <input type="text" id="bookAuthor" required style="width:100%;padding:8px;">
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label>Category</label>
+                    <select id="bookCategory" required style="width:100%;padding:8px;">
+                        <option value="">Select Category</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non-fiction">Non-fiction</option>
+                        <option value="Science">Science</option>
+                        <option value="History">History</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label>Quantity</label>
+                    <input type="number" id="bookQuantity" min="1" required style="width:100%;padding:8px;">
+                </div>
+                <div style="text-align:right;">
+                    <button type="button" id="closeAddBookModal" class="btn btn-secondary" style="margin-right:8px;">Cancel</button>
+                    <button type="submit" class="btn btn-success">Add Book</button>
+                </div>
+                <div id="addBookMessage" style="margin-top:10px;color:#d32f2f;"></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="booksList" style="display:none; margin-bottom:24px; background:#fff; border-radius:8px; padding:18px;"></div>
+    <div id="transactionsList" style="display:none; margin-bottom:24px; background:#fff; border-radius:8px; padding:18px;"></div>
+    <div id="usersList" style="display:none; margin-bottom:24px; background:#fff; border-radius:8px; padding:18px;"></div>
+
+    <script src="js/api-service.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+        apiService.loadCurrentUser();
+        const isAdmin = true;
+
+        let booksResult = await apiService.getBooks();
+        const transactionsResult = await apiService.getTransactions();
+        const usersResult = await apiService.getAllUsers();
+
+        let totalFines = 0;
+        if (usersResult.users && usersResult.users.length) {
+            totalFines = usersResult.users.reduce((sum, user) => sum + (user.fine || 0), 0);
+        }
+        document.getElementById('totalFines').textContent = `$${totalFines}`;
+
+        document.getElementById('totalBooksCount').textContent = booksResult.books.length;
+        document.getElementById('totalTransactionsCount').textContent = transactionsResult.transactions.length;
+        document.getElementById('registeredUsersCount').textContent = usersResult.users.length;
+
+        document.getElementById('totalBooksCard').onclick = function() {
+            showBooksList(booksResult.books);
+        };
+        document.getElementById('totalTransactionsCard').onclick = function() {
+            showTransactionsList(transactionsResult.transactions);
+        };
+        document.getElementById('registeredUsersCard').onclick = function() {
+            showUsersList(usersResult.users);
+        };
+        document.getElementById('finesCard').onclick = function() {
+            document.getElementById('booksList').style.display = 'none';
+            document.getElementById('transactionsList').style.display = 'none';
+            document.getElementById('usersList').style.display = 'block';
+            document.getElementById('usersList').innerHTML = '<h4>Outstanding Fines</h4>' +
+                usersResult.users.filter(user => user.fine && user.fine > 0).map(user =>
+                    `<div>${user.name} (${user.email}) - Fine: $${user.fine}</div>`
+                ).join('') || "<div>No outstanding fines.</div>";
+        };
+
+        function showBooksList(books) {
+            document.getElementById('booksList').style.display = 'block';
+            document.getElementById('transactionsList').style.display = 'none';
+            document.getElementById('usersList').style.display = 'none';
+            document.getElementById('booksList').innerHTML = '<h4>All Books (max 20)</h4>' +
+                books.slice(0, 20).map(book =>
+                    `<div>${book.id}: ${book.title} (${book.category}) - ${book.available ? 'Available' : 'Issued'} | Author: ${book.author || ''} | Qty: ${book.quantity || 1}</div>`
+                ).join('');
+        }
+        function showTransactionsList(transactions) {
+            document.getElementById('booksList').style.display = 'none';
+            document.getElementById('transactionsList').style.display = 'block';
+            document.getElementById('usersList').style.display = 'none';
+            document.getElementById('transactionsList').innerHTML = '<h4>All Transactions (max 5)</h4>' +
+                transactions.slice(0, 5).map(t =>
+                    `<div>${t.transactionId}: Book ${t.bookId} to ${t.userEmail} (${t.issueDate}${t.returnDate ? ', Returned' : ', Active'})</div>`
+                ).join('');
+        }
+        function showUsersList(users) {
+            document.getElementById('booksList').style.display = 'none';
+            document.getElementById('transactionsList').style.display = 'none';
+            document.getElementById('usersList').style.display = 'block';
+            document.getElementById('usersList').innerHTML = '<h4>All Registered Users (max 15)</h4>' +
+                users.slice(0, 15).map(user =>
+                    `<div>${user.name} (${user.role}) - ${user.email} ${user.fine ? '- Fine: $' + user.fine : ''}</div>`
+                ).join('');
+        }
+
+        document.getElementById('logoutBtn').onclick = function() {
+            apiService.logout();
+            window.location.href = "index.html";
+        };
+
+       
+        document.getElementById('addBookBtn').onclick = function() {
+            document.getElementById('addBookModal').style.display = 'flex';
+            document.getElementById('addBookMessage').textContent = '';
+            document.getElementById('addBookForm').reset();
+        };
+        document.getElementById('closeAddBookModal').onclick = function() {
+            document.getElementById('addBookModal').style.display = 'none';
+        };
+
+      
+        document.getElementById('addBookForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const bookData = {
+                id: document.getElementById('bookId').value.trim(),
+                title: document.getElementById('bookName').value.trim(),
+                author: document.getElementById('bookAuthor').value.trim(),
+                category: document.getElementById('bookCategory').value,
+                quantity: parseInt(document.getElementById('bookQuantity').value, 10)
+            };
+            const result = await apiService.addBook(bookData);
+            if (result.success) {
+                document.getElementById('addBookMessage').style.color = "#2dbd6c";
+                document.getElementById('addBookMessage').textContent = "Book added successfully!";
+                booksResult = await apiService.getBooks();
+                showBooksList(booksResult.books);
+                setTimeout(() => {
+                    document.getElementById('addBookModal').style.display = 'none';
+                }, 1200);
+            } else {
+                document.getElementById('addBookMessage').style.color = "#d32f2f";
+                document.getElementById('addBookMessage').textContent = result.message || "Failed to add book.";
+            }
+        };
+
+        
+        document.getElementById('transactionBtn').onclick = function() {
+            showTransactionsList(transactionsResult.transactions);
+        };
+
+        // Book search and filter
+        document.getElementById('searchBooks').oninput = filterBooks;
+        document.getElementById('filterBooks').onchange = filterBooks;
+
+        function filterBooks() {
+            const keyword = document.getElementById('searchBooks').value.toLowerCase();
+            const category = document.getElementById('filterBooks').value;
+            let filteredBooks = booksResult.books.filter(book =>
+                book.title.toLowerCase().includes(keyword) &&
+                (category === "" || book.category === category)
+            );
+            showBooksList(filteredBooks);
+        }
+
+        // Transaction search and filter
+        document.getElementById('searchTransactions').oninput = filterTransactions;
+        document.getElementById('filterTransactions').onchange = filterTransactions;
+
+        function filterTransactions() {
+            const keyword = document.getElementById('searchTransactions').value.toLowerCase();
+            const status = document.getElementById('filterTransactions').value;
+            let filteredTransactions = transactionsResult.transactions.filter(t =>
+                (t.transactionId.toString().includes(keyword) ||
+                 t.bookId.toString().includes(keyword) ||
+                 t.userEmail.toLowerCase().includes(keyword)) &&
+                (status === "" ||
+                 (status === "Issued" && !t.returnDate) ||
+                 (status === "Returned" && t.returnDate))
+            );
+            showTransactionsList(filteredTransactions);
+        }
+    });
+    </script>
+</body>
+</html>

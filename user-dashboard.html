@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - User Dashboard</title>
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <!-- Header -->
+    <header style="width:100%; background:#2d6cdf; color:#fff; padding:18px 0; margin-bottom:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+        <div style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; padding:0 24px;">
+            <h1 style="margin:0; font-size:2rem; letter-spacing:1px;">
+                <i class="fas fa-user"></i> User Dashboard
+            </h1>
+            <button id="logoutBtn" class="btn btn-danger" style="background:#fff; color:#2d6cdf; border:none; font-weight:bold;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </header>   
+
+    <div style="max-width:1200px; margin:0 auto;">
+        <h2>All Books</h2>
+        <div id="booksList" style="margin-bottom:32px;"></div>
+
+        <!-- Issued & Returned Books in one white box -->
+        <div style="background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.07); padding:24px; margin-bottom:32px;">
+            <h2>Issued & Returned Books</h2>
+            <div id="issuedReturnedBooksList"></div>
+        </div>
+
+        <!-- Transaction Details in another white box -->
+        <div style="background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.07); padding:24px; margin-bottom:32px;">
+            <h2>Your Transaction Details</h2>
+            <div id="userTransactionsList"></div>
+        </div>
+    </div>
+
+    <script src="js/api-service.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+        apiService.loadCurrentUser();
+        const currentUser = apiService.getCurrentUser();
+        const userEmail = currentUser ? currentUser.email : "";
+
+        document.getElementById('logoutBtn').onclick = function() {
+            apiService.logout();
+            window.location.href = "index.html";
+        };
+
+        const booksResult = await apiService.getBooks();
+        const transactionsResult = await apiService.getUserTransactions(userEmail);
+
+        function renderBooksList() {
+            const booksListDiv = document.getElementById('booksList');
+            booksListDiv.innerHTML = booksResult.books.map(book => {
+                const isAvailable = book.available && (book.quantity > 0);
+                return `
+                    <div style="border-bottom:1px solid #eee; padding:12px 0; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong>${book.title}</strong> (${book.category})<br>
+                            Author: ${book.author || 'N/A'}<br>
+                            Quantity: ${book.quantity || 1}<br>
+                            Status: <span style="color:${isAvailable ? '#2dbd6c' : '#d32f2f'}">${isAvailable ? 'Available' : 'Issued/Unavailable'}</span>
+                        </div>
+                        <button class="btn btn-primary" style="padding:6px 18px;" ${isAvailable ? '' : 'disabled'} onclick="issueBook('${book.id}')">
+                            Issue Book
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Issued & Returned Books in one box
+        function renderIssuedReturnedBooks() {
+            const issuedReturnedDiv = document.getElementById('issuedReturnedBooksList');
+            const issued = transactionsResult.transactions.filter(t => !t.returnDate);
+            const returned = transactionsResult.transactions.filter(t => t.returnDate);
+
+            let html = "<h3>Issued Books</h3>";
+            if (issued.length === 0) {
+                html += "<em>No books currently issued.</em>";
+            } else {
+                html += issued.map(t =>
+                    `<div style="border-bottom:1px solid #eee; padding:12px 0;">
+                        <strong>${t.bookTitle || t.bookId}</strong> - Issued on ${t.issueDate}
+                    </div>`
+                ).join('');
+            }
+
+            html += "<h3 style='margin-top:24px;'>Returned Books</h3>";
+            if (returned.length === 0) {
+                html += "<em>No books returned yet.</em>";
+            } else {
+                html += returned.map(t =>
+                    `<div style="border-bottom:1px solid #eee; padding:12px 0;">
+                        <strong>${t.bookTitle || t.bookId}</strong> - Returned on ${t.returnDate}
+                    </div>`
+                ).join('');
+            }
+
+            issuedReturnedDiv.innerHTML = html;
+        }
+
+        function renderUserTransactions() {
+            const userTransDiv = document.getElementById('userTransactionsList');
+            if (!transactionsResult.transactions.length) {
+                userTransDiv.innerHTML = "<em>No transactions found.</em>";
+                return;
+            }
+            userTransDiv.innerHTML = transactionsResult.transactions.map(t =>
+                `<div style="border-bottom:1px solid #eee; padding:12px 0;">
+                    <strong>${t.bookTitle || t.bookId}</strong> - ${t.issueDate}${t.returnDate ? ', Returned: ' + t.returnDate : ', Active'}
+                </div>`
+            ).join('');
+        }
+
+        window.issueBook = async function(bookId) {
+            const result = await apiService.issueBook(bookId, userEmail);
+            if (result.success) {
+                alert("Book issued successfully!");
+                booksResult.books = (await apiService.getBooks()).books;
+                transactionsResult.transactions = (await apiService.getUserTransactions(userEmail)).transactions;
+                renderBooksList();
+                renderIssuedReturnedBooks();
+                renderUserTransactions();
+            } else {
+                alert(result.message || "Unable to issue book.");
+            }
+        };
+
+        renderBooksList();
+        renderIssuedReturnedBooks();
+        renderUserTransactions();
+    });
+    </script>
+</body>
+</html>                                         
